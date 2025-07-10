@@ -19,10 +19,13 @@ export const Snake = () => {
   const [particles, setParticles] = useState<Position[]>([]);
   
   const directionRef = useRef(direction);
+  const foodRef = useRef(food);
   const boardRef = useRef<HTMLDivElement>(null);
+  
   directionRef.current = direction;
+  foodRef.current = food;
 
-  const generateFood = (): Position => {
+  const generateFood = (snake: Position[]): Position => {
     let newFood: Position;
     do {
       newFood = {
@@ -82,10 +85,10 @@ export const Snake = () => {
       newSnake.unshift(head);
 
       // Check food collision
-      if (head.x === food.x && head.y === food.y) {
+      if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
         setScore(prev => prev + 10);
-        createParticles(food);
-        setFood(generateFood());
+        createParticles(foodRef.current);
+        setFood(generateFood(newSnake));
       } else {
         newSnake.pop();
       }
