@@ -1,9 +1,9 @@
 import { h } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import './Snake.css';
+import '../Snake.css';
 
 const GRID_SIZE = 20;
-const CELL_SIZE = 20;
+const CELL_SIZE = 25;
 const INITIAL_SPEED = 150;
 
 type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
@@ -16,8 +16,10 @@ export const Snake = () => {
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [particles, setParticles] = useState<Position[]>([]);
   
   const directionRef = useRef(direction);
+  const boardRef = useRef<HTMLDivElement>(null);
   directionRef.current = direction;
 
   const generateFood = (): Position => {
@@ -29,6 +31,18 @@ export const Snake = () => {
       };
     } while (snake.some(segment => segment.x === newFood.x && segment.y === newFood.y));
     return newFood;
+  };
+
+  const createParticles = (position: Position) => {
+    const newParticles: Position[] = [];
+    for (let i = 0; i < 6; i++) {
+      newParticles.push({
+        x: position.x,
+        y: position.y
+      });
+    }
+    setParticles(newParticles);
+    setTimeout(() => setParticles([]), 600);
   };
 
   const moveSnake = () => {
@@ -70,6 +84,7 @@ export const Snake = () => {
       // Check food collision
       if (head.x === food.x && head.y === food.y) {
         setScore(prev => prev + 10);
+        createParticles(food);
         setFood(generateFood());
       } else {
         newSnake.pop();
@@ -123,49 +138,98 @@ export const Snake = () => {
   };
 
   return (
-    <div class="snake-game">
+    <div class="snake-game-container">
       <div class="game-header">
-        <h1>贪吃蛇游戏</h1>
-        <div class="score">得分: {score}</div>
+        <h1>Snake Game</h1>
+        <div class="score-display">
+          Score: <span class="score-value">{score}</span>
+        </div>
       </div>
       
-      <div class="game-board">
-        {Array.from({ length: GRID_SIZE }, (_, y) => (
-          <div key={y} class="row">
-            {Array.from({ length: GRID_SIZE }, (_, x) => {
-              const isSnake = snake.some(segment => segment.x === x && segment.y === y);
-              const isHead = snake[0]?.x === x && snake[0]?.y === y;
-              const isFood = food.x === x && food.y === y;
-              
-              return (
-                <div
-                  key={`${x}-${y}`}
-                  class={`cell ${isSnake ? 'snake' : ''} ${isHead ? 'head' : ''} ${isFood ? 'food' : ''}`}
-                />
-              );
-            })}
-          </div>
+      <div 
+        ref={boardRef}
+        class="game-board" 
+        style={{
+          width: `${GRID_SIZE * CELL_SIZE}px`,
+          height: `${GRID_SIZE * CELL_SIZE}px`,
+          position: 'relative'
+        }}
+      >
+        {/* Snake segments */}
+        {snake.map((segment, index) => (
+          <div
+            key={`snake-${index}`}
+            class={`snake-cell ${index === 0 ? 'snake-head' : 'snake-body'}`}
+            style={{
+              left: `${segment.x * CELL_SIZE}px`,
+              top: `${segment.y * CELL_SIZE}px`,
+              width: `${CELL_SIZE}px`,
+              height: `${CELL_SIZE}px`
+            }}
+          />
         ))}
+        
+        {/* Food */}
+        <div
+          class="snake-cell food"
+          style={{
+            left: `${food.x * CELL_SIZE}px`,
+            top: `${food.y * CELL_SIZE}px`,
+            width: `${CELL_SIZE}px`,
+            height: `${CELL_SIZE}px`
+          }}
+        />
+        
+        {/* Particles */}
+        {particles.map((particle, index) => (
+          <div
+            key={`particle-${index}`}
+            class="particle"
+            style={{
+              left: `${particle.x * CELL_SIZE + CELL_SIZE / 2}px`,
+              top: `${particle.y * CELL_SIZE + CELL_SIZE / 2}px`,
+              '--x': `${(Math.random() - 0.5) * 50}px`,
+              '--y': `${(Math.random() - 0.5) * 50}px`
+            }}
+          />
+        ))}
+
+        {/* Game Over Overlay */}
+        {gameOver && (
+          <div class="game-overlay">
+            <div class="game-over-content">
+              <h2 class="game-over-title">Game Over!</h2>
+              <p class="final-score">
+                Final Score: <span class="final-score-value">{score}</span>
+              </p>
+              <button onClick={resetGame}>Play Again</button>
+            </div>
+          </div>
+        )}
+
+        {/* Pause Overlay */}
+        {isPaused && !gameOver && (
+          <div class="game-overlay">
+            <div class="pause-content">
+              <h2 class="pause-title">Game Paused</h2>
+              <p>Press SPACE to continue</p>
+            </div>
+          </div>
+        )}
       </div>
 
-      {gameOver && (
-        <div class="game-over">
-          <h2>游戏结束!</h2>
-          <p>最终得分: {score}</p>
-          <button onClick={resetGame}>重新开始</button>
+      <div class="controls-info">
+        <h3 class="controls-title">🎮 Controls</h3>
+        <div class="controls-list">
+          <div class="control-item">
+            <span class="control-key">↑ ↓ ← →</span>
+            <span class="control-desc">Move snake</span>
+          </div>
+          <div class="control-item">
+            <span class="control-key">SPACE</span>
+            <span class="control-desc">Pause/Resume</span>
+          </div>
         </div>
-      )}
-
-      {isPaused && !gameOver && (
-        <div class="paused">
-          <h2>游戏暂停</h2>
-          <p>按空格键继续</p>
-        </div>
-      )}
-
-      <div class="controls">
-        <p>使用方向键控制蛇的移动</p>
-        <p>按空格键暂停/继续</p>
       </div>
     </div>
   );

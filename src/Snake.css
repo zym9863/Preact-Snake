@@ -1,0 +1,271 @@
+.snake-game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.game-header {
+  text-align: center;
+  width: 100%;
+}
+
+.score-display {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  padding: 0.75rem 2rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  transition: transform var(--transition-fast);
+  animation: slideIn 0.5s ease-out 0.2s backwards;
+}
+
+.score-display:hover {
+  transform: translateY(-2px);
+}
+
+.score-value {
+  color: var(--primary-light);
+  font-size: 1.75rem;
+  min-width: 3ch;
+  text-align: center;
+}
+
+.game-board {
+  position: relative;
+  background: var(--board-bg);
+  border: 3px solid var(--board-border);
+  border-radius: 16px;
+  box-shadow: 
+    0 8px 32px var(--shadow-color),
+    inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: fadeIn 0.5s ease-out 0.1s backwards;
+}
+
+.game-board::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, transparent, var(--board-bg) 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.snake-cell {
+  position: absolute;
+  border-radius: 35%;
+  transition: all 100ms ease-out;
+  z-index: 2;
+}
+
+.snake-cell.snake-body {
+  background: linear-gradient(135deg, var(--snake-color), var(--snake-head));
+  box-shadow: 
+    0 2px 8px rgba(16, 185, 129, 0.3),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+  transform: scale(0.9);
+}
+
+.snake-cell.snake-head {
+  background: radial-gradient(circle at 30% 30%, var(--snake-head), var(--snake-color));
+  box-shadow: 
+    0 4px 12px var(--snake-glow),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  transform: scale(1);
+  z-index: 3;
+}
+
+.snake-cell.snake-head::before,
+.snake-cell.snake-head::after {
+  content: '';
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  background: white;
+  border-radius: 50%;
+  top: 20%;
+}
+
+.snake-cell.snake-head::before {
+  left: 15%;
+}
+
+.snake-cell.snake-head::after {
+  right: 15%;
+}
+
+.snake-cell.food {
+  background: radial-gradient(circle at 30% 30%, var(--food-color), #dc2626);
+  box-shadow: 
+    0 0 20px var(--food-glow),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+  animation: pulse 1s ease-in-out infinite, glow 2s ease-in-out infinite;
+  transform: scale(0.8);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.game-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+  animation: fadeIn 0.3s ease-out;
+  border-radius: 16px;
+}
+
+.game-over-content,
+.pause-content {
+  text-align: center;
+  padding: 2rem;
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px var(--shadow-color);
+  max-width: 90%;
+  animation: slideIn 0.4s ease-out;
+}
+
+.game-over-title,
+.pause-title {
+  font-size: 2.5rem;
+  margin: 0 0 1rem 0;
+  background: linear-gradient(135deg, var(--danger-color), var(--food-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pause-title {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+}
+
+.final-score {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  margin: 0 0 1.5rem 0;
+}
+
+.final-score-value {
+  color: var(--primary-light);
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.controls-info {
+  background: var(--bg-tertiary);
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-top: 1.5rem;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.5s ease-out 0.3s backwards;
+}
+
+.controls-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls-list {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.control-key {
+  background: var(--bg-secondary);
+  color: var(--primary-light);
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 600;
+  min-width: 3ch;
+  text-align: center;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.control-desc {
+  flex: 1;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .snake-game-container {
+    padding: 1rem;
+    gap: 1.5rem;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+  
+  .score-display {
+    font-size: 1.25rem;
+    padding: 0.5rem 1.5rem;
+  }
+  
+  .game-board {
+    border-radius: 12px;
+  }
+  
+  .controls-info {
+    padding: 1rem;
+  }
+}
+
+/* Particle effect for food consumption */
+@keyframes particle {
+  0% {
+    opacity: 1;
+    transform: scale(0) translate(0, 0);
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5) translate(var(--x), var(--y));
+  }
+}
+
+.particle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--food-color);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particle 0.6s ease-out forwards;
+}
